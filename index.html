@@ -577,7 +577,7 @@ $('level').value='全部';changeLevel();go('home');updateTrashCount();
 const sourceDefaults=['學校段考','校內升學','模擬考','題庫'];
 let sourceConfig=['學校段考','校內升學','模擬考','數學競賽與檢定','其他來源'].map(name=>({name,default:sourceDefaults.includes(name)}));
 try{const v=JSON.parse(cloudMemory.getItem('math_bank_source_config_v69'));if(Array.isArray(v)&&v.length)sourceConfig=v}catch(e){}
-function normalizeSourceConfig(items){const out=new Map();for(const x of items){if(x.name==='升學考試')continue;if(['題庫','其他','自編題目'].includes(x.name))x={...x,name:'其他來源'};const names=x.name==='學校考試'?['學校段考','校內升學']:x.name==='校內升學評量'?['校內升學']:[x.name];for(const name of names)if(!out.has(name)||x.name===name)out.set(name,{name,default:x.default});}return [...out.values()];}
+function normalizeSourceConfig(items){const out=new Map();for(let x of items){if(x.name==='升學考試')continue;if(['題庫','其他','自編題目'].includes(x.name))x={...x,name:'其他來源'};const names=x.name==='學校考試'?['學校段考','校內升學']:x.name==='校內升學評量'?['校內升學']:[x.name];for(const name of names)if(!out.has(name)||x.name===name)out.set(name,{name,default:x.default});}return [...out.values()];}
 function normalizeSourceFilters(values){return new Set([...values].flatMap(n=>n==='學校考試'?['學校段考','校內升學']:n==='校內升學評量'?['校內升學']:n==='升學考試'?[]:['題庫','其他','自編題目'].includes(n)?['其他來源']:[n]));}
 sourceConfig=normalizeSourceConfig(sourceConfig);
 function sourceCategory(q){const t=String(q?.sourceType||'');if(t==='校內升學評量')return '校內升學';if(t==='學校考試'){const label=[q.sourceDisplay,q.exam,q.source].join(' ');if(/多元|校內升學/.test(label))return '校內升學';if(/段考|段評|定期評量/.test(label))return '學校段考';return '學校考試（待確認）';}if(t==='升學考試')return '其他';if(['數學競賽','數學檢定','數學競賽與檢定'].includes(t))return '數學競賽與檢定';if(['自編題目','題庫',''].includes(t))return '其他來源';return t==='其他'?'其他來源':t||'其他來源'}
