@@ -19,8 +19,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
-          curl --fail-with-body --silent --show-error \
+          curl --fail --silent --show-error \
             --max-time 30 \
+            --retry 2 \
             --header "apikey: $SUPABASE_KEY" \
-            --write-out "\nHTTP status: %{http_code}\n" \
-            "${SUPABASE_URL%/}/rest/v1/source_categories?select=*&limit=0"
+            --output /dev/null \
+            "${SUPABASE_URL%/}/rest/v1/rpc/health_check"
+          echo "Database connection successful."
