@@ -19,11 +19,8 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
-          curl --fail --silent --show-error \
+          curl --fail-with-body --silent --show-error \
             --max-time 30 \
-            --retry 2 \
-            --head \
             --header "apikey: $SUPABASE_KEY" \
-            --output /dev/null \
-            "${SUPABASE_URL%/}/rest/v1/source_categories?select=*&limit=1"
-          echo "Database connection successful."
+            --write-out "\nHTTP status: %{http_code}\n" \
+            "${SUPABASE_URL%/}/rest/v1/source_categories?select=*&limit=0"
